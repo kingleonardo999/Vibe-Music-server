@@ -27,19 +27,19 @@ func NewUserService(userRepo *repo.UserRepo, emailService *EmailService, minioSe
 	}
 }
 
-func (u UserService) SendVerificationCode(email string) result.Result[result.Nil] {
+func (u UserService) SendVerificationCode(email string) Result[Nil] {
 	verificationCode := u.emailService.SendVerificationCodeEmail(email)
 	if verificationCode == "" {
-		return result.Error[result.Nil](consts.EmailSendFailed)
+		return result.Error[Nil](consts.EmailSendFailed)
 	}
 	// 存入缓存，5分钟过期
 	key := fmt.Sprintf("verificationCode:%s", email)
 	expiration := 5 * time.Minute
 	err := cache.SetWithExp(key, verificationCode, expiration)
 	if err != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
-	return result.Success[result.Nil](consts.EmailSendSuccess)
+	return result.Success[Nil](consts.EmailSendSuccess)
 }
 
 func (u UserService) VerificationCode(email string, verificationCode string) bool {
@@ -51,9 +51,9 @@ func (u UserService) VerificationCode(email string, verificationCode string) boo
 	return code == verificationCode
 }
 
-func (u UserService) Register(userRegisterDTO *dto.UserRegisterDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) Register(userRegisterDTO *dto.UserRegisterDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	// 验证验证码
 	if !u.VerificationCode(userRegisterDTO.Email, userRegisterDTO.VerificationCode) {
 		return retErr(consts.VerificationCode + consts.Error)
@@ -90,7 +90,7 @@ func (u UserService) Register(userRegisterDTO *dto.UserRegisterDTO) result.Resul
 	return retSuc(consts.Register + consts.Success)
 }
 
-func (u UserService) Login(userLoginDTO *dto.UserLoginDTO) result.Result[string] {
+func (u UserService) Login(userLoginDTO *dto.UserLoginDTO) Result[string] {
 	retErr := result.Error[string]
 	retSuc := result.SuccessWithData[string]
 	var user entity.User
@@ -123,7 +123,7 @@ func (u UserService) Login(userLoginDTO *dto.UserLoginDTO) result.Result[string]
 }
 
 // GetUserInfo claims 不能为nil
-func (u UserService) GetUserInfo(claims *util.Claims) result.Result[vo.UserVO] {
+func (u UserService) GetUserInfo(claims *util.Claims) Result[vo.UserVO] {
 	retErr := result.Error[vo.UserVO]
 	retSuc := result.SuccessWithData[vo.UserVO]
 	var user entity.User
@@ -144,9 +144,9 @@ func (u UserService) GetUserInfo(claims *util.Claims) result.Result[vo.UserVO] {
 	return retSuc(consts.Success, userVO)
 }
 
-func (u UserService) UpdateUserInfo(userDTO *dto.UserDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) UpdateUserInfo(userDTO *dto.UserDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, userDTO.UserID); err != nil {
 		return retErr(consts.User + consts.NotExist)
@@ -172,9 +172,9 @@ func (u UserService) UpdateUserInfo(userDTO *dto.UserDTO) result.Result[result.N
 }
 
 // UpdateUserAvatar claims 不能为nil
-func (u UserService) UpdateUserAvatar(avatarUrl string, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) UpdateUserAvatar(avatarUrl string, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, claims.UserId); err != nil {
 		return retErr(consts.InternalError)
@@ -199,9 +199,9 @@ func (u UserService) UpdateUserAvatar(avatarUrl string, claims *util.Claims) res
 }
 
 // UpdateUserPassword claims 不能为nil
-func (u UserService) UpdateUserPassword(userPasswordDTO *dto.UserPasswordDTO, claims *util.Claims, token string) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) UpdateUserPassword(userPasswordDTO *dto.UserPasswordDTO, claims *util.Claims, token string) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, claims.UserId); err != nil {
 		return retErr(consts.InternalError)
@@ -233,9 +233,9 @@ func (u UserService) UpdateUserPassword(userPasswordDTO *dto.UserPasswordDTO, cl
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (u UserService) ResetUserPassword(userResetPasswordDTO *dto.UserResetPasswordDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) ResetUserPassword(userResetPasswordDTO *dto.UserResetPasswordDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	// 验证验证码
 	if !u.VerificationCode(userResetPasswordDTO.Email, userResetPasswordDTO.VerificationCode) {
 		return retErr(consts.VerificationCode + consts.Error)
@@ -265,22 +265,22 @@ func (u UserService) ResetUserPassword(userResetPasswordDTO *dto.UserResetPasswo
 	return retSuc(consts.Reset + consts.Success)
 }
 
-func (u UserService) Logout(token string) result.Result[result.Nil] {
+func (u UserService) Logout(token string) Result[Nil] {
 	if err := cache.Del(token); err != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	util.DeleteCacheByPattern("user:*")
 	util.DeleteCacheByPattern("playlist:*")
 	util.DeleteCacheByPattern("song:*")
 	util.DeleteCacheByPattern("favorite:*")
 	util.DeleteCacheByPattern("artist:*")
-	return result.Success[result.Nil](consts.Logout + consts.Success)
+	return result.Success[Nil](consts.Logout + consts.Success)
 }
 
 // DeleteAccount claims 不能为nil
-func (u UserService) DeleteAccount(claims *util.Claims, token string) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) DeleteAccount(claims *util.Claims, token string) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, claims.UserId); err != nil {
 		return retErr(consts.InternalError)
@@ -304,19 +304,19 @@ func (u UserService) DeleteAccount(claims *util.Claims, token string) result.Res
 	return retSuc(consts.Delete + consts.Success)
 }
 
-func (u UserService) GetAllUsersCount() result.Result[int64] {
+func (u UserService) GetAllUsersCount() Result[int64] {
 	var count int64
 	_ = u.userRepo.GetAllUsersCount(&count)
 	return result.SuccessWithData[int64](consts.Success, count)
 }
 
-func (u UserService) GetAllUsers(userSearchDTO *dto.UserSearchDTO) result.Result[result.PageResult[vo.UserManagementVO]] {
-	retErr := result.Error[result.PageResult[vo.UserManagementVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.UserManagementVO]]
+func (u UserService) GetAllUsers(userSearchDTO *dto.UserSearchDTO) Result[PageResult[vo.UserManagementVO]] {
+	retErr := result.Error[PageResult[vo.UserManagementVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.UserManagementVO]]
 	pageNum := userSearchDTO.PageNum
 	pageSize := userSearchDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
-	var data result.PageResult[vo.UserManagementVO]
+	var data PageResult[vo.UserManagementVO]
 	templateKey := fmt.Sprintf("user:getAllUsers:%v-%v-%v-%v-%v", userSearchDTO.Username, userSearchDTO.Phone, userSearchDTO.Status, startIndex, pageSize)
 	if !util.GetCache(templateKey, &data) {
 		if err := u.userRepo.GetAllUsers(&data, userSearchDTO.Username, userSearchDTO.Phone, userSearchDTO.Status, startIndex, pageSize); err != nil {
@@ -330,9 +330,9 @@ func (u UserService) GetAllUsers(userSearchDTO *dto.UserSearchDTO) result.Result
 	return retSuc(consts.Success, data)
 }
 
-func (u UserService) AddUser(userAddDTO *dto.UserAddDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) AddUser(userAddDTO *dto.UserAddDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	// 判断用户是否存在
 	var userByName entity.User
 	if err := u.userRepo.GetUserByName(&userByName, userAddDTO.Username); err == nil {
@@ -370,9 +370,9 @@ func (u UserService) AddUser(userAddDTO *dto.UserAddDTO) result.Result[result.Ni
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (u UserService) UpdateUser(userDTO *dto.UserDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) UpdateUser(userDTO *dto.UserDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, userDTO.UserID); err != nil {
 		return retErr(consts.User + consts.NotExist)
@@ -401,9 +401,9 @@ func (u UserService) UpdateUser(userDTO *dto.UserDTO) result.Result[result.Nil] 
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (u UserService) UpdateUserStatus(userId uint64, userStatus entity.UserStatus) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) UpdateUserStatus(userId uint64, userStatus entity.UserStatus) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, userId); err != nil {
 		return retErr(consts.User + consts.NotExist)
@@ -417,9 +417,9 @@ func (u UserService) UpdateUserStatus(userId uint64, userStatus entity.UserStatu
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (u UserService) DeleteUser(userId uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) DeleteUser(userId uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var user entity.User
 	if err := u.userRepo.GetUserById(&user, userId); err != nil {
 		return retErr(consts.InternalError)
@@ -441,9 +441,9 @@ func (u UserService) DeleteUser(userId uint64) result.Result[result.Nil] {
 	return retSuc(consts.Delete + consts.Success)
 }
 
-func (u UserService) DeleteUsers(userIds []uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (u UserService) DeleteUsers(userIds []uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var avatarUrls []string
 	if err := u.userRepo.GetAvatarByIds(&avatarUrls, userIds); err != nil {
 		return retErr(consts.InternalError)

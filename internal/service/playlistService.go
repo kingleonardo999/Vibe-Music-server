@@ -27,15 +27,15 @@ func NewPlaylistService(playlistRepo *repo.PlaylistRepo, favoriteRepo *repo.Favo
 	}
 }
 
-func (p PlaylistService) GetAllPlaylists(playlistDTO *dto.PlaylistDTO) result.Result[result.PageResult[vo.PlaylistVO]] {
-	retErr := result.Error[result.PageResult[vo.PlaylistVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.PlaylistVO]]
+func (p PlaylistService) GetAllPlaylists(playlistDTO *dto.PlaylistDTO) Result[PageResult[vo.PlaylistVO]] {
+	retErr := result.Error[PageResult[vo.PlaylistVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.PlaylistVO]]
 	pageNum := playlistDTO.PageNum
 	pageSize := playlistDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
 	style := playlistDTO.Style
 	title := playlistDTO.Title
-	var data result.PageResult[vo.PlaylistVO]
+	var data PageResult[vo.PlaylistVO]
 	templateKey := fmt.Sprintf("playlist:getAllPlaylists:%v-%v-%v-%v", title, style, startIndex, pageSize)
 	if util.GetCache(templateKey, &data) {
 		return retSuc(consts.Success, data)
@@ -50,15 +50,15 @@ func (p PlaylistService) GetAllPlaylists(playlistDTO *dto.PlaylistDTO) result.Re
 	return retSuc(consts.Success, data)
 }
 
-func (p PlaylistService) GetAllPlaylistsInfo(playlistDTO *dto.PlaylistDTO) result.Result[result.PageResult[entity.Playlist]] {
-	retErr := result.Error[result.PageResult[entity.Playlist]]
-	retSuc := result.SuccessWithData[result.PageResult[entity.Playlist]]
+func (p PlaylistService) GetAllPlaylistsInfo(playlistDTO *dto.PlaylistDTO) Result[PageResult[entity.Playlist]] {
+	retErr := result.Error[PageResult[entity.Playlist]]
+	retSuc := result.SuccessWithData[PageResult[entity.Playlist]]
 	pageNum := playlistDTO.PageNum
 	pageSize := playlistDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
 	style := playlistDTO.Style
 	title := playlistDTO.Title
-	var data result.PageResult[entity.Playlist]
+	var data PageResult[entity.Playlist]
 	templateKey := fmt.Sprintf("playlist:getAllPlaylistsInfo:%v:%v:%v:%v", title, style, startIndex, pageSize)
 	if util.GetCache(templateKey, &data) {
 		return retSuc(consts.Success, data)
@@ -74,7 +74,7 @@ func (p PlaylistService) GetAllPlaylistsInfo(playlistDTO *dto.PlaylistDTO) resul
 }
 
 // GetRecommendedPlaylists claims 可为nil
-func (p PlaylistService) GetRecommendedPlaylists(claims *util.Claims) result.Result[[]vo.PlaylistVO] {
+func (p PlaylistService) GetRecommendedPlaylists(claims *util.Claims) Result[[]vo.PlaylistVO] {
 	retErr := result.Error[[]vo.PlaylistVO]
 	retSuc := result.SuccessWithData[[]vo.PlaylistVO]
 	var data []vo.PlaylistVO
@@ -134,7 +134,7 @@ func (p PlaylistService) GetRecommendedPlaylists(claims *util.Claims) result.Res
 }
 
 // GetPlaylistDetail claims 可为nil
-func (p PlaylistService) GetPlaylistDetail(playlistId uint64, claims *util.Claims) result.Result[vo.PlaylistDetailVO] {
+func (p PlaylistService) GetPlaylistDetail(playlistId uint64, claims *util.Claims) Result[vo.PlaylistDetailVO] {
 	retErr := result.Error[vo.PlaylistDetailVO]
 	retSuc := result.SuccessWithData[vo.PlaylistDetailVO]
 	var data vo.PlaylistDetailVO
@@ -168,7 +168,7 @@ func (p PlaylistService) GetPlaylistDetail(playlistId uint64, claims *util.Claim
 	return retSuc(consts.Success, data)
 }
 
-func (p PlaylistService) GetAllPlaylistsCount(style *string) result.Result[int64] {
+func (p PlaylistService) GetAllPlaylistsCount(style *string) Result[int64] {
 	var count int64
 	if err := p.playlistRepo.GetAllPlaylistsCount(&count, style); err != nil {
 		return result.Error[int64](consts.InternalError)
@@ -176,9 +176,9 @@ func (p PlaylistService) GetAllPlaylistsCount(style *string) result.Result[int64
 	return result.SuccessWithData[int64](consts.Success, count)
 }
 
-func (p PlaylistService) AddPlaylist(playlistAddDTO *dto.PlaylistAddDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (p PlaylistService) AddPlaylist(playlistAddDTO *dto.PlaylistAddDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var playlist entity.Playlist
 	if err := p.playlistRepo.GetPlaylistByTitle(&playlist, playlistAddDTO.Title); err == nil {
 		return retErr(consts.Playlist + consts.AlreadyExists)
@@ -195,9 +195,9 @@ func (p PlaylistService) AddPlaylist(playlistAddDTO *dto.PlaylistAddDTO) result.
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (p PlaylistService) UpdatePlaylist(playlistUpdateDTO *dto.PlaylistUpdateDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (p PlaylistService) UpdatePlaylist(playlistUpdateDTO *dto.PlaylistUpdateDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var playlist entity.Playlist
 	if err := p.playlistRepo.GetPlaylistByTitle(&playlist, playlistUpdateDTO.Title); err == nil && playlist.ID != uint(playlistUpdateDTO.PlaylistID) {
 		return retErr(consts.Playlist + consts.AlreadyExists)
@@ -209,9 +209,9 @@ func (p PlaylistService) UpdatePlaylist(playlistUpdateDTO *dto.PlaylistUpdateDTO
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (p PlaylistService) UpdatePlaylistCover(playlistId uint64, coverUrl string) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (p PlaylistService) UpdatePlaylistCover(playlistId uint64, coverUrl string) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var playlist entity.Playlist
 	if err := p.playlistRepo.GetPlaylistById(&playlist, playlistId); err != nil {
 		return retErr(consts.Playlist + consts.NotFound)
@@ -227,9 +227,9 @@ func (p PlaylistService) UpdatePlaylistCover(playlistId uint64, coverUrl string)
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (p PlaylistService) DeletePlaylist(playlistId uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (p PlaylistService) DeletePlaylist(playlistId uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var playlist entity.Playlist
 	if err := p.playlistRepo.GetPlaylistById(&playlist, playlistId); err != nil {
 		return retErr(consts.Playlist + consts.NotFound)
@@ -244,9 +244,9 @@ func (p PlaylistService) DeletePlaylist(playlistId uint64) result.Result[result.
 	return retSuc(consts.Delete + consts.Success)
 }
 
-func (p PlaylistService) DeletePlaylists(playlistIds []uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (p PlaylistService) DeletePlaylists(playlistIds []uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var coverUrls []string
 	if err := p.playlistRepo.GetPlaylistCoverUrlsByIds(&coverUrls, playlistIds); err != nil {
 		return retErr(consts.Playlist + consts.NotFound)

@@ -23,14 +23,14 @@ func NewFeedbackService(feedbackRepo *repo.FeedbackRepo) *FeedbackService {
 	}
 }
 
-func (f FeedbackService) GetAllFeedbacks(feedbackDTO *dto.FeedbackDTO) result.Result[result.PageResult[entity.Feedback]] {
-	retErr := result.Error[result.PageResult[entity.Feedback]]
-	retSuc := result.SuccessWithData[result.PageResult[entity.Feedback]]
+func (f FeedbackService) GetAllFeedbacks(feedbackDTO *dto.FeedbackDTO) Result[PageResult[entity.Feedback]] {
+	retErr := result.Error[PageResult[entity.Feedback]]
+	retSuc := result.SuccessWithData[PageResult[entity.Feedback]]
 	pageNum := feedbackDTO.PageNum
 	pageSize := feedbackDTO.PageSize
 	keyword := feedbackDTO.Keyword
 	startIndex := (pageNum - 1) * pageSize
-	var data result.PageResult[entity.Feedback]
+	var data PageResult[entity.Feedback]
 	templateKey := fmt.Sprintf("feedback:getAllFeedbacks:%v-%v-%v", *keyword, startIndex, pageSize)
 	if util.GetCache(templateKey, &data) {
 		return retSuc(consts.Success, data)
@@ -48,29 +48,29 @@ func (f FeedbackService) GetAllFeedbacks(feedbackDTO *dto.FeedbackDTO) result.Re
 	return retSuc(consts.Success, data)
 }
 
-func (f FeedbackService) DeleteFeedback(feedbackId uint64) result.Result[result.Nil] {
+func (f FeedbackService) DeleteFeedback(feedbackId uint64) Result[Nil] {
 	if err := f.feedbackRepo.DeleteFeedback(feedbackId); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return result.Error[result.Nil](consts.DataNotFound)
+			return result.Error[Nil](consts.DataNotFound)
 		}
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	util.DeleteCacheByPattern("feedback:*")
-	return result.Success[result.Nil](consts.Success)
+	return result.Success[Nil](consts.Success)
 }
 
-func (f FeedbackService) DeleteFeedbacks(feedbackIds []uint64) result.Result[result.Nil] {
+func (f FeedbackService) DeleteFeedbacks(feedbackIds []uint64) Result[Nil] {
 	if err := f.feedbackRepo.DeleteFeedbacks(feedbackIds); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return result.Error[result.Nil](consts.DataNotFound)
+			return result.Error[Nil](consts.DataNotFound)
 		}
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	util.DeleteCacheByPattern("feedback:*")
-	return result.Success[result.Nil](consts.Success)
+	return result.Success[Nil](consts.Success)
 }
 
-func (f FeedbackService) AddFeedback(content string, claims *util.Claims) result.Result[result.Nil] {
+func (f FeedbackService) AddFeedback(content string, claims *util.Claims) Result[Nil] {
 	userId := claims.UserId
 	feedback := entity.Feedback{
 		UserID:     userId,
@@ -78,8 +78,8 @@ func (f FeedbackService) AddFeedback(content string, claims *util.Claims) result
 		CreateTime: time.Now(),
 	}
 	if err := f.feedbackRepo.AddFeedback(&feedback); err != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	util.DeleteCacheByPattern("feedback:*")
-	return result.Success[result.Nil](consts.Success)
+	return result.Success[Nil](consts.Success)
 }

@@ -27,13 +27,13 @@ func NewArtistService(artistRepo *repo.ArtistRepo, favoriteRepo *repo.FavoriteRe
 	}
 }
 
-func (a ArtistService) GetAllArtists(artistDTO *dto.ArtistDTO) result.Result[result.PageResult[vo.ArtistVO]] {
-	retErr := result.Error[result.PageResult[vo.ArtistVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.ArtistVO]]
+func (a ArtistService) GetAllArtists(artistDTO *dto.ArtistDTO) Result[PageResult[vo.ArtistVO]] {
+	retErr := result.Error[PageResult[vo.ArtistVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.ArtistVO]]
 	pageNum := artistDTO.PageNum
 	pageSize := artistDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
-	var pageRet result.PageResult[vo.ArtistVO]
+	var pageRet PageResult[vo.ArtistVO]
 	templateKey := util.GenKeyByPattern("artist:getAllArtists", artistDTO.ArtistName, artistDTO.Gender, artistDTO.Area, pageNum, pageSize)
 	if util.GetCache(templateKey, &pageRet) {
 		return retSuc(consts.Success, pageRet)
@@ -51,13 +51,13 @@ func (a ArtistService) GetAllArtists(artistDTO *dto.ArtistDTO) result.Result[res
 	return retSuc(consts.Success, pageRet)
 }
 
-func (a ArtistService) GetAllArtistsAndDetail(artistDTO *dto.ArtistDTO) result.Result[result.PageResult[entity.Artist]] {
-	retErr := result.Error[result.PageResult[entity.Artist]]
-	retSuc := result.SuccessWithData[result.PageResult[entity.Artist]]
+func (a ArtistService) GetAllArtistsAndDetail(artistDTO *dto.ArtistDTO) Result[PageResult[entity.Artist]] {
+	retErr := result.Error[PageResult[entity.Artist]]
+	retSuc := result.SuccessWithData[PageResult[entity.Artist]]
 	pageNum := artistDTO.PageNum
 	pageSize := artistDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
-	var pageRet result.PageResult[entity.Artist]
+	var pageRet PageResult[entity.Artist]
 	templateKey := fmt.Sprintf("artist:getAllArtistsAndDetail:%v-%v-%v-%v-%v", *artistDTO.ArtistName, *artistDTO.Gender, *artistDTO.Area, pageNum, pageSize)
 	if util.GetCache(templateKey, &pageRet) {
 		return retSuc(consts.Success, pageRet)
@@ -74,7 +74,7 @@ func (a ArtistService) GetAllArtistsAndDetail(artistDTO *dto.ArtistDTO) result.R
 	return retSuc(consts.Success, pageRet)
 }
 
-func (a ArtistService) GetAllArtistNames() result.Result[[]vo.ArtistNameVO] {
+func (a ArtistService) GetAllArtistNames() Result[[]vo.ArtistNameVO] {
 	retErr := result.Error[[]vo.ArtistNameVO]
 	retSuc := result.SuccessWithData[[]vo.ArtistNameVO]
 	var data []vo.ArtistNameVO
@@ -94,7 +94,7 @@ func (a ArtistService) GetAllArtistNames() result.Result[[]vo.ArtistNameVO] {
 	return retSuc(consts.Success, data)
 }
 
-func (a ArtistService) GetRandomArtists() result.Result[[]vo.ArtistVO] {
+func (a ArtistService) GetRandomArtists() Result[[]vo.ArtistVO] {
 	retErr := result.Error[[]vo.ArtistVO]
 	retSuc := result.SuccessWithData[[]vo.ArtistVO]
 	var data []vo.ArtistVO
@@ -108,7 +108,7 @@ func (a ArtistService) GetRandomArtists() result.Result[[]vo.ArtistVO] {
 	return retSuc(consts.Success, data)
 }
 
-func (a ArtistService) GetArtistDetail(artistId uint64, claims *util.Claims) result.Result[vo.ArtistDetailVO] {
+func (a ArtistService) GetArtistDetail(artistId uint64, claims *util.Claims) Result[vo.ArtistDetailVO] {
 	retErr := result.Error[vo.ArtistDetailVO]
 	retSuc := result.SuccessWithData[vo.ArtistDetailVO]
 	var data vo.ArtistDetailVO
@@ -143,7 +143,7 @@ func (a ArtistService) GetArtistDetail(artistId uint64, claims *util.Claims) res
 	return retSuc(consts.Success, data)
 }
 
-func (a ArtistService) GetAllArtistsCount(gender *uint8, area *string) result.Result[int64] {
+func (a ArtistService) GetAllArtistsCount(gender *uint8, area *string) Result[int64] {
 	retErr := result.Error[int64]
 	retSuc := result.SuccessWithData[int64]
 	num, err := a.artistRepo.GetArtistsCount(gender, area)
@@ -153,9 +153,9 @@ func (a ArtistService) GetAllArtistsCount(gender *uint8, area *string) result.Re
 	return retSuc(consts.Success, num)
 }
 
-func (a ArtistService) AddArtist(artistAddDTO *dto.ArtistAddDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (a ArtistService) AddArtist(artistAddDTO *dto.ArtistAddDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	if a.artistRepo.ExistArtistByName(artistAddDTO.ArtistName) {
 		return retErr(consts.Artist + consts.AlreadyExists)
 	}
@@ -174,9 +174,9 @@ func (a ArtistService) AddArtist(artistAddDTO *dto.ArtistAddDTO) result.Result[r
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (a ArtistService) UpdateArtist(artistUpdateDTO *dto.ArtistUpdateDTO) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (a ArtistService) UpdateArtist(artistUpdateDTO *dto.ArtistUpdateDTO) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var artist entity.Artist
 	if err := a.artistRepo.SelectByName(&artist, artistUpdateDTO.ArtistName); err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return retErr(consts.Artist + consts.AlreadyExists)
@@ -194,9 +194,9 @@ func (a ArtistService) UpdateArtist(artistUpdateDTO *dto.ArtistUpdateDTO) result
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (a ArtistService) UpdateArtistAvatar(artistId uint64, avatar string) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (a ArtistService) UpdateArtistAvatar(artistId uint64, avatar string) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var artist entity.Artist
 	if err := a.artistRepo.SelectById(&artist, artistId); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -212,10 +212,10 @@ func (a ArtistService) UpdateArtistAvatar(artistId uint64, avatar string) result
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (a ArtistService) DeleteArtist(artistId uint64) result.Result[result.Nil] {
+func (a ArtistService) DeleteArtist(artistId uint64) Result[Nil] {
 	// 1. 查询歌手信息，获取头像 url
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var artist entity.Artist
 	if err := a.artistRepo.SelectById(&artist, artistId); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -237,10 +237,10 @@ func (a ArtistService) DeleteArtist(artistId uint64) result.Result[result.Nil] {
 	return retSuc(consts.Delete + consts.Success)
 }
 
-func (a ArtistService) DeleteArtists(artistIds []uint64) result.Result[result.Nil] {
+func (a ArtistService) DeleteArtists(artistIds []uint64) Result[Nil] {
 	// 1. 查询歌手信息，获取头像 url
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var avatars []string
 	if err := a.artistRepo.GetAvatarsByIds(&avatars, artistIds); err != nil {
 		return retErr(consts.InternalError)

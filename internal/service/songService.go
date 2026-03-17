@@ -30,13 +30,13 @@ func NewSongService(songRepo *repo.SongRepo, favoriteRepo *repo.FavoriteRepo, st
 }
 
 // GetAllSongs claims 可为nil
-func (s SongService) GetAllSongs(songDTO *dto.SongDTO, claims *util.Claims) result.Result[result.PageResult[vo.SongVO]] {
-	retErr := result.Error[result.PageResult[vo.SongVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.SongVO]]
+func (s SongService) GetAllSongs(songDTO *dto.SongDTO, claims *util.Claims) Result[PageResult[vo.SongVO]] {
+	retErr := result.Error[PageResult[vo.SongVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.SongVO]]
 	pageNum := songDTO.PageNum
 	pageSize := songDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
-	var data result.PageResult[vo.SongVO]
+	var data PageResult[vo.SongVO]
 	templateKey := fmt.Sprintf("song:getAllSongs:%v-%v-%v-%v-%v", startIndex, pageSize, *songDTO.SongName, *songDTO.ArtistName, *songDTO.Album)
 	if !util.GetCache(templateKey, &data) {
 		if err := s.songRepo.GetAllSongs(&data, startIndex, pageSize, songDTO.SongName, songDTO.ArtistName, songDTO.Album); err != nil {
@@ -68,13 +68,13 @@ func (s SongService) GetAllSongs(songDTO *dto.SongDTO, claims *util.Claims) resu
 	return retSuc(consts.Success, data)
 }
 
-func (s SongService) GetAllSongsByArtist(songAndArtistDTO *dto.SongAndArtistDTO) result.Result[result.PageResult[vo.SongAdminVO]] {
-	retErr := result.Error[result.PageResult[vo.SongAdminVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.SongAdminVO]]
+func (s SongService) GetAllSongsByArtist(songAndArtistDTO *dto.SongAndArtistDTO) Result[PageResult[vo.SongAdminVO]] {
+	retErr := result.Error[PageResult[vo.SongAdminVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.SongAdminVO]]
 	pageNum := songAndArtistDTO.PageNum
 	pageSize := songAndArtistDTO.PageSize
 	startIndex := (pageNum - 1) * pageSize
-	var data result.PageResult[vo.SongAdminVO]
+	var data PageResult[vo.SongAdminVO]
 	templateKey := fmt.Sprintf("song:getAllSongsByArtist:%v-%v-%v-%v-%v", startIndex, pageSize, songAndArtistDTO.SongName, songAndArtistDTO.Album, songAndArtistDTO.ArtistID)
 	if !util.GetCache(templateKey, &data) {
 		if err := s.songRepo.GetAllSongsByArtist(&data, songAndArtistDTO.SongName, songAndArtistDTO.Album, songAndArtistDTO.ArtistID, startIndex, pageSize); err != nil {
@@ -89,7 +89,7 @@ func (s SongService) GetAllSongsByArtist(songAndArtistDTO *dto.SongAndArtistDTO)
 }
 
 // GetRecommendedSongs claims 可为nil
-func (s SongService) GetRecommendedSongs(claims *util.Claims) result.Result[[]vo.SongVO] {
+func (s SongService) GetRecommendedSongs(claims *util.Claims) Result[[]vo.SongVO] {
 	retErr := result.Error[[]vo.SongVO]
 	retSuc := result.SuccessWithData[[]vo.SongVO]
 	var data []vo.SongVO
@@ -161,7 +161,7 @@ func (s SongService) GetRecommendedSongs(claims *util.Claims) result.Result[[]vo
 }
 
 // GetSongDetail claims 可为nil
-func (s SongService) GetSongDetail(songId uint64, claims *util.Claims) result.Result[vo.SongDetailVO] {
+func (s SongService) GetSongDetail(songId uint64, claims *util.Claims) Result[vo.SongDetailVO] {
 	retErr := result.Error[vo.SongDetailVO]
 	retSuc := result.SuccessWithData[vo.SongDetailVO]
 	var data vo.SongDetailVO
@@ -191,7 +191,7 @@ func (s SongService) GetSongDetail(songId uint64, claims *util.Claims) result.Re
 	return retSuc(consts.Success, data)
 }
 
-func (s SongService) GetAllSongsCount(style *string) result.Result[int64] {
+func (s SongService) GetAllSongsCount(style *string) Result[int64] {
 	var count int64
 	if err := s.songRepo.GetAllSongsCount(&count, style); err != nil {
 		return result.Error[int64](consts.InternalError)
@@ -199,9 +199,9 @@ func (s SongService) GetAllSongsCount(style *string) result.Result[int64] {
 	return result.SuccessWithData[int64](consts.Success, count)
 }
 
-func (s SongService) AddSong(songAddDTO *dto.SongAddDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (s SongService) AddSong(songAddDTO *dto.SongAddDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	song := entity.Song{
 		Name:        songAddDTO.SongName,
 		ArtistID:    uint(songAddDTO.ArtistID),
@@ -231,9 +231,9 @@ func (s SongService) AddSong(songAddDTO *dto.SongAddDTO) result.Result[result.Ni
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (s SongService) UpdateSong(songUpdateDTO *dto.SongUpdateDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (s SongService) UpdateSong(songUpdateDTO *dto.SongUpdateDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var song entity.Song
 	if err := s.songRepo.GetSongById(&song, songUpdateDTO.SongID); err != nil {
 		return retErr(consts.InternalError)
@@ -275,41 +275,41 @@ func (s SongService) UpdateSong(songUpdateDTO *dto.SongUpdateDTO) result.Result[
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (s SongService) UpdateSongCover(songId uint64, coverUrl string) result.Result[result.Nil] {
+func (s SongService) UpdateSongCover(songId uint64, coverUrl string) Result[Nil] {
 	var song entity.Song
 	if err := s.songRepo.GetSongById(&song, songId); err != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	if song.ID == 0 {
-		return result.Error[result.Nil](consts.DataNotFound)
+		return result.Error[Nil](consts.DataNotFound)
 	}
 	song.CoverURL = coverUrl
 	if err := s.songRepo.UpdateSong(&song); err != nil {
-		return result.Error[result.Nil](consts.Update + consts.Failed)
+		return result.Error[Nil](consts.Update + consts.Failed)
 	}
 	util.DeleteCacheByPattern("song:*")
-	return result.Success[result.Nil](consts.Update + consts.Success)
+	return result.Success[Nil](consts.Update + consts.Success)
 }
 
-func (s SongService) UpdateSongAudio(songId uint64, audioUrl string) result.Result[result.Nil] {
+func (s SongService) UpdateSongAudio(songId uint64, audioUrl string) Result[Nil] {
 	var song entity.Song
 	if err := s.songRepo.GetSongById(&song, songId); err != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
 	if song.ID == 0 {
-		return result.Error[result.Nil](consts.DataNotFound)
+		return result.Error[Nil](consts.DataNotFound)
 	}
 	song.AudioURL = audioUrl
 	if err := s.songRepo.UpdateSong(&song); err != nil {
-		return result.Error[result.Nil](consts.Update + consts.Failed)
+		return result.Error[Nil](consts.Update + consts.Failed)
 	}
 	util.DeleteCacheByPattern("song:*")
-	return result.Success[result.Nil](consts.Update + consts.Success)
+	return result.Success[Nil](consts.Update + consts.Success)
 }
 
-func (s SongService) DeleteSong(songId uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (s SongService) DeleteSong(songId uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var song entity.Song
 	if err := s.songRepo.GetSongById(&song, songId); err != nil {
 		return retErr(consts.InternalError)
@@ -336,9 +336,9 @@ func (s SongService) DeleteSong(songId uint64) result.Result[result.Nil] {
 	return retSuc(consts.Delete + consts.Success)
 }
 
-func (s SongService) DeleteSongs(songIds []uint64) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (s SongService) DeleteSongs(songIds []uint64) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	var covers []string
 	var audios []string
 	if err := s.songRepo.GetCoversByIds(&covers, songIds); err != nil {
