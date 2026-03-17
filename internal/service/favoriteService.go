@@ -26,14 +26,14 @@ func NewFavoriteService(favoriteRepo *repo.FavoriteRepo, songRepo *repo.SongRepo
 	}
 }
 
-func (f FavoriteService) GetUserFavoriteSongs(songDTO *dto.SongDTO, claims *util.Claims) result.Result[result.PageResult[vo.SongVO]] {
-	retErr := result.Error[result.PageResult[vo.SongVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.SongVO]]
+func (f FavoriteService) GetUserFavoriteSongs(songDTO *dto.SongDTO, claims *util.Claims) Result[PageResult[vo.SongVO]] {
+	retErr := result.Error[PageResult[vo.SongVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.SongVO]]
 	userId := claims.UserId
 	pageNum := songDTO.PageNum
 	pageSize := songDTO.PageSize
 	start := (pageNum - 1) * pageSize
-	var data result.PageResult[vo.SongVO]
+	var data PageResult[vo.SongVO]
 	templateKey := fmt.Sprintf("favorite:getUserFavoriteSongs-%v-%v-%v-%v-%v", start, pageSize, songDTO.SongName, songDTO.ArtistName, songDTO.Album)
 	if util.GetCache(templateKey, &data) {
 		return retSuc(consts.Success, data)
@@ -43,7 +43,7 @@ func (f FavoriteService) GetUserFavoriteSongs(songDTO *dto.SongDTO, claims *util
 		return retErr(consts.InternalError)
 	}
 	if len(songIds) == 0 {
-		return retSuc(consts.Success, result.PageResult[vo.SongVO]{
+		return retSuc(consts.Success, PageResult[vo.SongVO]{
 			Total: 0,
 			Items: []vo.SongVO{},
 		})
@@ -58,9 +58,9 @@ func (f FavoriteService) GetUserFavoriteSongs(songDTO *dto.SongDTO, claims *util
 	return retSuc(consts.Success, data)
 }
 
-func (f FavoriteService) CollectSong(songId uint64, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (f FavoriteService) CollectSong(songId uint64, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	userId := claims.UserId
 	var isFavorite uint8
 	if err := f.favoriteRepo.IsFavoriteSong(&isFavorite, userId, songId); err != nil {
@@ -83,9 +83,9 @@ func (f FavoriteService) CollectSong(songId uint64, claims *util.Claims) result.
 	return retSuc(consts.Success)
 }
 
-func (f FavoriteService) CancelCollectSong(songId uint64, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (f FavoriteService) CancelCollectSong(songId uint64, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	userId := claims.UserId
 	var isFavorite uint8
 	if err := f.favoriteRepo.IsFavoriteSong(&isFavorite, userId, songId); err != nil {
@@ -102,14 +102,14 @@ func (f FavoriteService) CancelCollectSong(songId uint64, claims *util.Claims) r
 	return retSuc(consts.Success)
 }
 
-func (f FavoriteService) GetUserFavoritePlaylists(playlistDTO *dto.PlaylistDTO, claims *util.Claims) result.Result[result.PageResult[vo.PlaylistVO]] {
-	retErr := result.Error[result.PageResult[vo.PlaylistVO]]
-	retSuc := result.SuccessWithData[result.PageResult[vo.PlaylistVO]]
+func (f FavoriteService) GetUserFavoritePlaylists(playlistDTO *dto.PlaylistDTO, claims *util.Claims) Result[PageResult[vo.PlaylistVO]] {
+	retErr := result.Error[PageResult[vo.PlaylistVO]]
+	retSuc := result.SuccessWithData[PageResult[vo.PlaylistVO]]
 	userId := claims.UserId
 	pageNum := playlistDTO.PageNum
 	pageSize := playlistDTO.PageSize
 	start := (pageNum - 1) * pageSize
-	var data result.PageResult[vo.PlaylistVO]
+	var data PageResult[vo.PlaylistVO]
 	templateKey := fmt.Sprintf("favorite:getUserFavoritePlaylists-%v-%v-%v-%v", start, pageSize, playlistDTO.Title, playlistDTO.Style)
 	if util.GetCache(templateKey, &data) {
 		return retSuc(consts.Success, data)
@@ -119,7 +119,7 @@ func (f FavoriteService) GetUserFavoritePlaylists(playlistDTO *dto.PlaylistDTO, 
 		return retErr(consts.InternalError)
 	}
 	if len(playlistIds) == 0 {
-		return retSuc(consts.Success, result.PageResult[vo.PlaylistVO]{
+		return retSuc(consts.Success, PageResult[vo.PlaylistVO]{
 			Total: 0,
 			Items: []vo.PlaylistVO{},
 		})
@@ -131,9 +131,9 @@ func (f FavoriteService) GetUserFavoritePlaylists(playlistDTO *dto.PlaylistDTO, 
 	return retSuc(consts.Success, data)
 }
 
-func (f FavoriteService) CollectPlaylist(playlistId uint64, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (f FavoriteService) CollectPlaylist(playlistId uint64, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	userId := claims.UserId
 	var isFavorite uint8
 	if err := f.favoriteRepo.IsFavoritePlaylist(&isFavorite, userId, playlistId); err != nil {
@@ -156,9 +156,9 @@ func (f FavoriteService) CollectPlaylist(playlistId uint64, claims *util.Claims)
 	return retSuc(consts.Success)
 }
 
-func (f FavoriteService) CancelCollectPlaylist(playlistId uint64, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (f FavoriteService) CancelCollectPlaylist(playlistId uint64, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	userId := claims.UserId
 	var isFavorite uint8
 	if err := f.favoriteRepo.IsFavoritePlaylist(&isFavorite, userId, playlistId); err != nil {

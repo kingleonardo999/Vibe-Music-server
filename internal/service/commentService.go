@@ -20,9 +20,9 @@ func NewCommentService(commentRepo *repo.CommentRepo) *CommentService {
 	}
 }
 
-func (c CommentService) AddSongComment(commentSongDTO *dto.CommentSongDTO, claims *util.Claims) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (c CommentService) AddSongComment(commentSongDTO *dto.CommentSongDTO, claims *util.Claims) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	userID := claims.UserId
 	comment := entity.Comment{
 		UserID:     userID,
@@ -39,9 +39,9 @@ func (c CommentService) AddSongComment(commentSongDTO *dto.CommentSongDTO, claim
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (c CommentService) AddPlaylistComment(commentPlaylistDTO *dto.CommentPlaylistDTO, claims *util.Claims) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (c CommentService) AddPlaylistComment(commentPlaylistDTO *dto.CommentPlaylistDTO, claims *util.Claims) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	userID := claims.UserId
 	comment := entity.Comment{
 		UserID:     userID,
@@ -58,9 +58,9 @@ func (c CommentService) AddPlaylistComment(commentPlaylistDTO *dto.CommentPlayli
 	return retSuc(consts.Add + consts.Success)
 }
 
-func (c CommentService) LikeComment(commentId uint64) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (c CommentService) LikeComment(commentId uint64) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var comment entity.Comment
 	if err := c.commentRepo.GetCommentById(&comment, commentId); err != nil {
 		return retErr(consts.DataNotFound)
@@ -77,9 +77,9 @@ func (c CommentService) LikeComment(commentId uint64) result.Result[result.Nil] 
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (c CommentService) CancelLikeComment(commentId uint64) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (c CommentService) CancelLikeComment(commentId uint64) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	var comment entity.Comment
 	if err := c.commentRepo.GetCommentById(&comment, commentId); err != nil {
 		return retErr(consts.DataNotFound)
@@ -98,9 +98,9 @@ func (c CommentService) CancelLikeComment(commentId uint64) result.Result[result
 	return retSuc(consts.Update + consts.Success)
 }
 
-func (c CommentService) DeleteComment(commentId uint64, claims *util.Claims) result.Result[result.Nil] {
-	var retErr = result.Error[result.Nil]
-	var retSuc = result.Success[result.Nil]
+func (c CommentService) DeleteComment(commentId uint64, claims *util.Claims) Result[Nil] {
+	var retErr = result.Error[Nil]
+	var retSuc = result.Success[Nil]
 	userID := claims.UserId
 	var comment entity.Comment
 	if err := c.commentRepo.GetCommentById(&comment, commentId); err != nil {

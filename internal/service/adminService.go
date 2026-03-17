@@ -24,9 +24,9 @@ func NewAdminService(adminRepo *repo.AdminRepo) *AdminService {
 }
 
 // Register 管理员注册
-func (a AdminService) Register(adminDTO *dto.AdminDTO) result.Result[result.Nil] {
-	retErr := result.Error[result.Nil]
-	retSuc := result.Success[result.Nil]
+func (a AdminService) Register(adminDTO *dto.AdminDTO) Result[Nil] {
+	retErr := result.Error[Nil]
+	retSuc := result.Success[Nil]
 	admin, err := a.adminRepo.SelectByUsername(adminDTO.Username)
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return retErr(consts.InternalError)
@@ -50,7 +50,7 @@ func (a AdminService) Register(adminDTO *dto.AdminDTO) result.Result[result.Nil]
 }
 
 // Login 管理员登录
-func (a AdminService) Login(adminDTO *dto.AdminDTO) result.Result[string] {
+func (a AdminService) Login(adminDTO *dto.AdminDTO) Result[string] {
 	retErr := result.Error[string]
 	retSuc := result.SuccessWithData[string]
 	admin, err := a.adminRepo.SelectByUsername(adminDTO.Username)
@@ -80,10 +80,10 @@ func (a AdminService) Login(adminDTO *dto.AdminDTO) result.Result[string] {
 }
 
 // Logout 管理员登出
-func (a AdminService) Logout(token string) result.Result[result.Nil] {
+func (a AdminService) Logout(token string) Result[Nil] {
 	ret := cache.Del(token)
 	if ret != nil {
-		return result.Error[result.Nil](consts.InternalError)
+		return result.Error[Nil](consts.InternalError)
 	}
-	return result.Success[result.Nil](consts.Logout + consts.Success)
+	return result.Success[Nil](consts.Logout + consts.Success)
 }
